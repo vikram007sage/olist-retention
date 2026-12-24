@@ -1,0 +1,6 @@
+freight_burden_bucket,first_time_buyers,share_of_buyers_pct,avg_item_basket_brl,avg_freight_paid_brl,avg_freight_to_price_pct,interstate_shipment_pct,avg_review_score,repeat_purchase_rate_pct,true_return_gt24h_rate_pct
+1. Low Friction (<=10% of item price),14832,15.89,368.94,19.8,6.53,50.67,4.2,2.54,2.02
+2. Moderate Freight (10-20%),26776,28.68,143.72,20.77,14.95,57.82,4.17,3.05,2.09
+3. Heavy Freight (20-35%),25177,26.97,89.58,23.45,26.65,65.8,4.14,2.88,1.99
+4. Freight Shock (35-50%),11785,12.62,62.33,25.63,41.45,72.2,4.12,3.07,2.04
+5. Extreme Freight (>50% of item price),14788,15.84,35.69,26.28,82.6,80.17,4.1,3.53,2.34

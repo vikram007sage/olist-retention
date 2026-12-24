@@ -1,0 +1,7 @@
+rfm_growth_segment,unique_buyers,share_of_buyers_pct,avg_recency_days,avg_orders_per_buyer,avg_ltv_gmv_brl,total_segment_gmv_brl,share_of_marketplace_gmv_pct,avg_star_rating
+1. Active Repeat Loyalists (2+ Orders),2801,3.0,222.8,2.11,308.8,864954.62,5.61,4.2
+"2. SLA-Burned Detractors (1 Order, Late + Low Score -> Prong 1 Rescue)",4593,4.92,226.2,1.0,181.82,835106.69,5.41,1.41
+"3. Prime Recent High-Value Single Buyers (R>=4, M>=3, 4-5 Star -> Prong 2 Target)",17388,18.63,91.1,1.0,232.3,4039304.56,26.19,4.76
+"4. Warm Satisfied Single Buyers (R=3 or Lower Ticket, 4-5 Star)",25145,26.93,161.6,1.0,102.8,2584968.33,16.76,4.75
+"5. Lapsed Passive-Churned Happy Buyers (R<=2, >11 Months Dormant)",28862,30.92,398.8,1.0,158.86,4585095.98,29.73,4.74
+6. Low-Sentiment / Product-Mismatch Dormant Single Buyers,14569,15.61,249.2,1.0,172.63,2515033.47,16.31,2.08

@@ -1,0 +1,5 @@
+fulfillment_fault_bucket,delivered_orders,share_of_delivered_pct,total_gmv_brl,avg_days_vs_promised_eta,avg_review_score,one_star_rate_pct
+1. Clean Fulfillment (Seller On-Time + Carrier On-Time),85822,88.96,13493132.36,-13.68,4.3,6.43
+"2. Carrier Absorbed Seller Slip (Seller Late Handoff, Still Arrived On-Time)",4114,4.26,778719.18,-10.07,4.02,10.66
+"3. Pure Carrier / Last-Mile Breach (Seller On-Time, Carrier Delivered Late)",5073,5.26,841596.71,10.91,2.28,53.42
+4. Compounded Seller Dispatch Breach (Seller Late Handoff -> Customer Late Delivery),1460,1.51,309442.5,9.63,2.23,55.02

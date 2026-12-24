@@ -1,0 +1,10 @@
+check_seq,hygiene_check,affected_orders,pct_of_orders,analyst_action
+1,Total Raw Orders in Warehouse,99441,100.0,Baseline orders table grain (1:1 with customer_id)
+2,Core Commercial Window (2017-01 to 2018-08),99092,99.65,20 contiguous active months used for time-series & cohort retention
+3,Out-of-Window Tail Rows (2016 Beta + Sep/Oct 2018 Censoring Tail),349,0.35,Excluded from monthly cohort matrix to prevent false 0% retention artifacts
+4,Orders Missing order_items Rows (Stockout / Canceled Pre-Itemization),775,0.78,Recover intended GMV from order_payments table for funnel leakage sizing
+5,Orders with Multiple Review Records (1:N Review Fan-Out Risk),547,0.55,Deduplicate via ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY answer_ts DESC)
+6,Delivered Status Missing Customer Delivery Timestamp,8,0.008,Exclude 8 incomplete records from ETA delay regressions
+7,Timestamp Inversion: Carrier Handoff Logged Before Payment Approval,1359,1.37,Async gateway batching artifact; anchor SLA on shipping_limit_date vs carrier_date
+8,Timestamp Inversion: Customer Delivery Logged Before Carrier Handoff,23,0.0231,Flagged carrier scan backfill; Winsorize/filter transit durations < 0
+9,Naive Midnight-Timestamp False-Late Trap (Delivered Same Calendar Day as Promised),1292,1.3,Compare DATE(delivered) vs DATE(estimated) so same-day deliveries count as On-Time

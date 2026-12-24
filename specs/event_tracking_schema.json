@@ -1,0 +1,229 @@
+{
+  "schema_version": "2.1.0",
+  "platform_compatibility": ["PostHog", "Amplitude", "Segment Protocols"],
+  "owner": "Marketplace Growth & Retention PM",
+  "purpose": "Closes the four analytical blind spots in Olist's transactional order database: (1) anonymous-to-buyer identity stitching across per-order customer_id records, (2) pre-checkout freight-quote shock & boleto payment drop-off, (3) real-time carrier ETA-slip detection prior to 1-star review submission, and (4) experiment exposure + promo cannibalization attribution for Day 21-30 category replenishment nudges.",
+  "identity_resolution_spec": {
+    "canonical_user_key": "customer_unique_id",
+    "anonymous_id_source": "PostHog distinct_id (1st-party UUIDv7 cookie + localStorage + mobile IDFV)",
+    "order_scoped_legacy_key": "customer_id",
+    "stitching_triggers": [
+      {
+        "trigger": "cep_zip_entered_on_pdp",
+        "action": "Attach destination_zip_prefix and state_uf as super-properties on anonymous distinct_id prior to login."
+      },
+      {
+        "trigger": "account_authenticated_or_cpf_entered",
+        "action": "Call alias(customer_unique_id, anonymous_distinct_id); backfill prior 30-day session events."
+      },
+      {
+        "trigger": "order_created",
+        "action": "Map legacy per-order customer_id -> customer_unique_id in user_identity_bridge table; never use customer_id as Amplitude user_id."
+      },
+      {
+        "trigger": "crm_deeplink_opened",
+        "action": "Resolve signed HMAC token (uid_hash, campaign_id, experiment_variant) -> customer_unique_id without requiring password login."
+      }
+    ]
+  },
+  "user_properties": {
+    "lifetime_delivered_orders": {
+      "type": "integer",
+      "update_mode": "set_on_delivery_and_order",
+      "description": "Count of non-canceled orders linked to customer_unique_id."
+    },
+    "lifetime_gmv_brl": {
+      "type": "number",
+      "update_mode": "increment",
+      "description": "Cumulative item + freight GMV in BRL across valid orders."
+    },
+    "first_order_category_en": {
+      "type": "string",
+      "update_mode": "set_once",
+      "description": "Primary English product category of the user's very first order (cohort anchor)."
+    },
+    "first_order_category_archetype": {
+      "type": "string",
+      "enum": ["consumable_repeat_prone", "semi_durable_home_apparel", "durable_one_off", "other"],
+      "update_mode": "set_once",
+      "description": "Repeat-propensity classification used to gate replenishment promo eligibility."
+    },
+    "last_delivery_delay_bucket": {
+      "type": "string",
+      "enum": ["early_gt_3d", "on_time", "late_1_3d", "late_4_7d", "late_gt_7d", "pending"],
+      "update_mode": "set",
+      "description": "Actual minus promised delivery date bucket from most recent delivered order."
+    },
+    "last_review_score": {
+      "type": "integer",
+      "enum": [1, 2, 3, 4, 5],
+      "update_mode": "set",
+      "description": "Most recent submitted star rating."
+    },
+    "rfm_segment": {
+      "type": "string",
+      "enum": [
+        "high_propensity_satisfied_single_buyer",
+        "repeat_loyalist",
+        "sla_detractor_at_risk",
+        "durable_one_off_buyer",
+        "dormant_low_ticket"
+      ],
+      "update_mode": "nightly_reverse_etl",
+      "description": "Warehouse-computed target segment synced nightly via Reverse ETL."
+    },
+    "wallet_recovery_balance_brl": {
+      "type": "number",
+      "update_mode": "set",
+      "description": "Current unexpired store-credit balance issued via SLA recovery."
+    }
+  },
+  "events": [
+    {
+      "event_name": "freight_quote_rendered",
+      "funnel_stage": "Pre-Checkout Discovery (Fixes Freight-Shock Blind Spot)",
+      "trigger": "Fired on PDP or Cart as soon as buyer enters 8-digit Brazilian CEP and carrier freight quote + promised ETA return.",
+      "required_properties": {
+        "product_id": "string",
+        "seller_id": "string",
+        "category_en": "string",
+        "item_price_brl": "number",
+        "quoted_freight_brl": "number",
+        "freight_to_price_ratio": "number",
+        "quoted_eta_business_days": "integer",
+        "buyer_state_uf": "string",
+        "seller_state_uf": "string",
+        "is_cross_state_lane": "boolean",
+        "free_shipping_threshold_gap_brl": "number"
+      },
+      "pm_decision_unlocked": "Separates pre-checkout abandonment caused by >35% freight-to-price shock on low-ticket (<R$50) items from post-delivery dissatisfaction."
+    },
+    {
+      "event_name": "cart_bundle_threshold_progressed",
+      "funnel_stage": "Cart Construction",
+      "trigger": "Fired whenever item addition/removal changes cart subtotal relative to category freight-subsidy bundle threshold.",
+      "required_properties": {
+        "cart_id": "string",
+        "cart_item_count": "integer",
+        "cart_subtotal_brl": "number",
+        "estimated_freight_brl": "number",
+        "effective_freight_pct": "number",
+        "qualifies_for_freight_cap": "boolean",
+        "source_surface": "string (pdp | replenishment_drawer | cart_upsell)"
+      },
+      "pm_decision_unlocked": "Measures whether minimum-basket bundling lowers effective freight ratio without subsidizing single low-ticket orders."
+    },
+    {
+      "event_name": "checkout_payment_submitted",
+      "funnel_stage": "Checkout & Payment Approval",
+      "trigger": "Fired when buyer submits order payment method (Credit Card, Boleto Bancario, Voucher, Debit).",
+      "required_properties": {
+        "order_id": "string",
+        "payment_type": "string (credit_card | boleto | voucher | debit_card)",
+        "installments_selected": "integer",
+        "total_payable_brl": "number",
+        "voucher_amount_applied_brl": "number",
+        "voucher_campaign_type": "string (none | eta_slip_recovery | replenishment_bundle)"
+      },
+      "pm_decision_unlocked": "Isolates Boleto invoice expiration vs Credit Card issuer decline and tracks wallet-credit redemption share."
+    },
+    {
+      "event_name": "seller_dispatch_sla_breached",
+      "funnel_stage": "Fulfillment & Logistics",
+      "trigger": "Server-side webhook fired when current timestamp > order_items.shipping_limit_date and order_delivered_carrier_date IS NULL.",
+      "required_properties": {
+        "order_id": "string",
+        "seller_id": "string",
+        "category_en": "string",
+        "hours_past_shipping_limit": "number",
+        "order_gmv_brl": "number",
+        "auto_reroute_eligible": "boolean"
+      },
+      "pm_decision_unlocked": "Distinguishes merchant handoff delay (seller failed to hand parcel to Correios/carrier) from in-transit linehaul delay."
+    },
+    {
+      "event_name": "eta_slip_detected",
+      "funnel_stage": "In-Transit Exception Rescue (Prong 1 Trigger)",
+      "trigger": "Server-side event fired as soon as carrier tracking model predicts actual delivery > order_estimated_delivery_date by >= 48 hours, BEFORE order_delivered_customer_date.",
+      "required_properties": {
+        "order_id": "string",
+        "customer_unique_id": "string",
+        "original_promised_date": "string (ISO-8601)",
+        "revised_predicted_date": "string (ISO-8601)",
+        "predicted_delay_days": "number",
+        "delay_fault_attribution": "string (seller_late_handoff | carrier_linehaul_delay | last_mile_exception)",
+        "order_item_value_brl": "number",
+        "buyer_order_number": "integer"
+      },
+      "pm_decision_unlocked": "Triggers Prong 1 experiment assignment before the post-delivery review survey arrives."
+    },
+    {
+      "event_name": "experiment_exposure_logged",
+      "funnel_stage": "Experimentation Governance",
+      "trigger": "Fired strictly at the decision point where user qualifies for Prong 1 (ETA-slip rescue) or Prong 2 (Day 21 replenishment nudge), equally for control and treatment.",
+      "required_properties": {
+        "experiment_key": "string (exp_eta_slip_wallet_v1 | exp_cat_replenishment_d21_v1)",
+        "variant": "string (control | treatment)",
+        "assignment_unit": "string (customer_unique_id)",
+        "hash_bucket": "integer (0-9999)",
+        "anchor_order_id": "string",
+        "anchor_category_en": "string",
+        "eligible_timestamp": "string (ISO-8601)"
+      },
+      "pm_decision_unlocked": "Enables automated Sample Ratio Mismatch (SRM) chi-square alerts and clean Intent-to-Treat (ITT) analysis."
+    },
+    {
+      "event_name": "recovery_credit_issued",
+      "funnel_stage": "In-Transit Exception Rescue (Prong 1 Action)",
+      "trigger": "Fired when proactive apology message + store wallet credit (R$15-R$20, 45-day expiry) is credited to treatment user upon eta_slip_detected.",
+      "required_properties": {
+        "order_id": "string",
+        "credit_id": "string",
+        "credit_amount_brl": "number",
+        "min_next_basket_brl": "number",
+        "expiry_days": "integer",
+        "seller_clawback_share_pct": "number",
+        "channel_delivered": "string (whatsapp | push | email)"
+      },
+      "pm_decision_unlocked": "Tracks gross liability issued vs net redeemed cost and seller SLA penalty co-funding."
+    },
+    {
+      "event_name": "replenishment_nudge_viewed",
+      "funnel_stage": "Day 21-30 Passive-Churn Activation (Prong 2 Action)",
+      "trigger": "Fired when an on-time, 4-5 star single-order buyer in a high-repeat category opens the curated replenishment/cross-sell bundle message or in-app card.",
+      "required_properties": {
+        "campaign_id": "string",
+        "days_since_first_delivery": "integer",
+        "anchor_order_id": "string",
+        "anchor_category_en": "string",
+        "recommended_product_ids": "array<string>",
+        "incentive_type": "string (freight_cap_on_min_basket | pure_recommendation_no_discount)",
+        "min_basket_threshold_brl": "number"
+      },
+      "pm_decision_unlocked": "Tests whether curated category timing + freight-cap bundling activates satisfied 5-star buyers without margin-destroying blanket coupons."
+    },
+    {
+      "event_name": "recovery_or_bundle_redeemed",
+      "funnel_stage": "Repeat Order Conversion & Unit Economics",
+      "trigger": "Fired when a 2nd+ order achieves order_approved_at using either an ETA-slip wallet credit or a Day 21-30 replenishment bundle.",
+      "required_properties": {
+        "repeat_order_id": "string",
+        "anchor_order_id": "string",
+        "days_since_prior_order": "number",
+        "repeat_order_item_gmv_brl": "number",
+        "repeat_order_freight_brl": "number",
+        "marketplace_take_rate_brl": "number",
+        "incentive_cost_brl": "number",
+        "net_contribution_margin_brl": "number",
+        "is_same_category_repeat": "boolean"
+      },
+      "pm_decision_unlocked": "Computes exact Net Contribution Margin per Exposed User (North Star guardrail) to verify incremental take-rate exceeds incentive burn."
+    }
+  ],
+  "data_quality_slas": {
+    "srm_alert_p_value_threshold": 0.001,
+    "max_unaliased_checkout_rate_pct": 0.5,
+    "duplicate_event_dedup_key": "event_id (UUIDv4) within 24h window",
+    "late_arriving_webhook_grace_hours": 72
+  }
+}

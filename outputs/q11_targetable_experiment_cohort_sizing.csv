@@ -1,0 +1,4 @@
+experiment_cohort,total_8mo_2018_orders,unique_8mo_2018_buyers,avg_monthly_eligible_users,avg_item_price_brl,avg_freight_brl,baseline_avg_star_rating,baseline_one_star_pct,baseline_repeat_rate_pct
+Prong 1: ETA-Slip >48h Rescue Eligible (Delay >= 2 Calendar Days),3575,3552,444.0,147.39,25.49,2.02,60.54,5.06
+Prong 2: Day-21 Replenishment Eligible (On-Time + 4/5-Star + High-Repeat Category),35124,34473,4309.1,131.11,22.13,4.76,0.0,5.56
+Excluded Control Proof: On-Time 4/5-Star in Low-Propensity Durable Categories,5068,5032,629.0,146.21,24.12,4.75,0.0,4.6

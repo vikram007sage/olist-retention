@@ -1,0 +1,11 @@
+stage_num,funnel_stage,order_count,unique_buyers,pct_of_all_buyers,pct_of_delivered_buyers,stage_gmv_brl,pct_of_gross_gmv
+1,1. Orders Placed (All Checkout Intents),99441,96096,100.0,102.93,16010835.09,100.0
+2,2. Payment Approved (Non-Canceled / Approved Timestamp),98797,95543,99.42,102.34,15864968.8,99.09
+3,3. Dispatched to Carrier (Handed Off by Seller),97583,94397,98.23,101.11,15601282.74,97.44
+4,4. Delivered to Customer (Completed Fulfillment),96478,93358,97.15,100.0,15424463.65,96.34
+5,5. Delivered & Reviewed (Post-Delivery Survey Submitted),95832,92755,96.52,99.35,15296043.21,95.54
+6,"6. Repeat Orders / Buyers (2+ Delivered Orders, Any Timing)",3120,2801,2.91,3.0,455684.47,2.85
+7,7. True Return Repeat Buyers (2nd+ Delivered Order >24h After Prior Order),2198,1991,2.07,2.13,326357.83,2.04
+8,LEAKAGE A: Unavailable Orders (Paid -> Seller Stockout Failure),609,604,0.63,0.65,126479.51,0.79
+9,LEAKAGE B: Canceled Orders (Pre- & Post-Approval Cancellations),625,616,0.64,0.66,143223.59,0.89
+10,LEAKAGE C: Stuck In-Flight (Shipped / Invoiced / Processing Never Delivered),1729,1722,1.79,1.84,316668.34,1.98

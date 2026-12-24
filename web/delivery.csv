@@ -1,0 +1,6 @@
+eta_performance_bucket,first_time_buyers,buyer_share_pct,avg_eta_delta_days,avg_star_rating,one_star_review_rate_pct,five_star_review_rate_pct,repeat_buyers_any,repeat_rate_any_pct,repeat_rate_60d_uncensored_pct,true_return_gt24h_rate_pct,first_order_gmv_brl
+1. Early (>3d before ETA),81172,86.95,-14.35,4.3,6.52,62.74,2508,3.09,3.37,2.17,12979772.8
+2. On-Time (0 to 3d early),5823,6.24,-1.62,4.11,8.1,53.88,133,2.28,2.81,1.49,863909.4
+3. Late 1-3d,1821,1.95,1.83,3.29,25.1,33.13,44,2.42,2.78,1.32,286232.07
+4. Late 4-7d,1749,1.87,5.51,2.09,58.94,13.86,42,2.4,2.5,1.72,325254.11
+5. Late >7d (Severe SLA Breach),2785,2.98,19.61,1.69,69.88,6.94,74,2.66,2.74,1.58,512231.88
