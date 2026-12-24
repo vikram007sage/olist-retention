@@ -22,3 +22,5 @@ python specs/ab_experiment_and_roi_model.py
 ~~~
 
 Compare Q04 for delivery timing, Q07 for monthly retention and Q09 for the sensitivity of repeat rates to purchases within 24 hours. The original experiment model in specs describes the credit alternative.
+
+[Inspect all twelve results](https://olist-aryanrajak.vercel.app/#queries). Pick a business question, filter rows, sort any column and open the exact SQLite query. Tables are saved results from the warehouse. Blank months have no observation.
