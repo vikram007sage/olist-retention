@@ -466,6 +466,8 @@ first_orders_bucketed AS (
         review_score,
         total_gmv_brl,
         CASE WHEN lifetime_delivered_orders >= 2 THEN 1 ELSE 0 END AS placed_any_2nd_order,
+        CASE WHEN julianday(second_order_ts) - julianday(order_purchase_timestamp) BETWEEN 0 AND 60
+             THEN 1 ELSE 0 END AS repeat_within_60d,
         CASE
             WHEN second_order_ts IS NOT NULL
              AND (julianday(second_order_ts) - julianday(order_purchase_timestamp)) >= 1.0
@@ -487,7 +489,9 @@ SELECT
     ROUND(100.0 * SUM(CASE WHEN review_score = 5 THEN 1 ELSE 0 END) / NULLIF(COUNT(review_score), 0), 2) AS five_star_review_rate_pct,
     SUM(placed_any_2nd_order) AS repeat_buyers_any,
     ROUND(100.0 * AVG(placed_any_2nd_order), 2) AS repeat_rate_any_pct,
-    ROUND(100.0 * SUM(CASE WHEN has_60d_followup_window = 1 THEN placed_any_2nd_order ELSE 0 END)
+    SUM(has_60d_followup_window) AS eligible_60d,
+    SUM(has_60d_followup_window * repeat_within_60d) AS repeats_60d,
+    ROUND(100.0 * SUM(CASE WHEN has_60d_followup_window = 1 THEN repeat_within_60d ELSE 0 END)
           / NULLIF(SUM(has_60d_followup_window), 0), 2) AS repeat_rate_60d_uncensored_pct,
     ROUND(100.0 * AVG(placed_true_return_order_gt24h), 2) AS true_return_gt24h_rate_pct,
     ROUND(SUM(total_gmv_brl), 2) AS first_order_gmv_brl

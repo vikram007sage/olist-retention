@@ -1,4 +1,4 @@
-# Should Olist pay for a second order?
+# Olist · Who ordered again?
 
 [Explore the decision](https://olist-aryanrajak.vercel.app/) · [Inspect all 12 queries](sql/marketplace_retention_audit.sql)
 
@@ -6,7 +6,9 @@ Late buyers left worse reviews. Did they also stop buying? Aryan Rajak built a S
 
 ## One-minute walkthrough
 
-Switch from one-star reviews to 60-day repeat purchases. Comparing on-time orders with those over seven days late, one-star reviews rose from 8.10% to 69.88%. Repeat purchases moved from 2.81% to 2.74%. That small gap does not establish causation. I would test revised delivery estimates and a support link first. Track one-star reviews per eligible order alongside response rate.
+[Open the interactive dashboard](https://olist-aryanrajak.vercel.app/dashboard.html) to compare delivery groups, categories and monthly cohorts. Q04 counts a second purchase within 60 days of the first for buyers starting through June 2018. Both orders must be delivered.
+
+Switch from one-star reviews to 60-day repeat purchases. Comparing on-time orders with those over seven days late, one-star reviews rose from 8.10% to 69.88%. Repeat purchases moved from 1.61% to 1.88%. That small gap does not establish causation. I would test revised delivery estimates and a support link first. Track one-star reviews per eligible order alongside response rate.
 
 Change the voucher amount and organic redemptions to see when the margin disappears. Then choose July 2018 in the cohort explorer. Missing months are unobserved, not zero. The voucher model is a projection. No treatment was run.
 
